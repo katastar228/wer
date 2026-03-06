@@ -1,46 +1,82 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="utf-8">
-    <title>To-Do</title>
+    <meta charset="UTF-8">
+    <!-- Шаг 2: Подключение Bootstrap и meta viewport -->
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Шаг 6: Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <title>Мой To-Do Список</title>
 </head>
-<body>
-    <h1>Мой То-До</h1>
+<!-- Шаг 3: bg-light на body -->
+<body class="bg-light">
+    <!-- Шаг 3: Контейнер с отступами -->
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <!-- Шаг 3: Заголовок с эмодзи -->
+                <h1 class="text-center mb-4 text-primary">📝 Мой To-Do Список</h1>
 
-    <form action="/add" method="post">
-        <input type="text" name="title" placeholder="Новая задача">
-        <button type="submit">Добавить</button>
-    </form>
-
-    <h2>Список задач</h2>
-
-    <ul>
-        {% for task in tasks %}
-        <li>
-            {% if task[2] == 1 %}
-                ✅
-            {% else %}
-                ⭕
-            {% endif %}
-
-            {{task[0]}} - {{task[1]}}<br>
-
-            <form action="/toggle/{{task[0]}}" method="post" style="display: inline;">
-                <button type="submit" style="background-color: #cccccc;">
-                    {# ИСПРАВЛЕНО: правильное условие для кнопки #}
-                    {% if task[2] == 1 %}
-                        Сделано
-                    {% else %}
-                        Не готово
+                <!-- Шаг 4: Вывод ошибок (flash)  -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <!-- category = "danger"  -->
+                            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
                     {% endif %}
-                </button>
-            </form>
+                {% endwith %}
 
-            <form action="/delete/{{task[0]}}" method="post" style="display: inline;">
-                <button type="submit" style="background-color: #cccccc;">Удалить</button>
+                <!-- Шаг 4: Форма с input-group -->
+                <form action="/add" method="post" class="mb-4">
+                    <div class="input-group">
+                        <input type="text" name="title" class="form-control" placeholder="Что нужно сделать?" required>
+                        <button class="btn btn-success" type="submit">Добавить</button>
+                    </div>
+                </form>
+
+                <!-- Шаг 5: Список задач как list-group с тенью -->
+                <ul class="list-group shadow-sm">
+    {% for task in tasks %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+        <div>
+            <!-- Чекбокс для визуализации статуса -->
+            <input class="form-check-input me-2" type="checkbox"
+                   {{ 'checked' if task[2] else '' }}
+                   onclick="document.getElementById('toggle-form-{{ task[0] }}').submit()">
+
+            <span style="{{ 'text-decoration: line-through; color: gray;' if task[2] else '' }}">
+                {{ task[1] }}
+            </span>
+        </div>
+
+        <div>
+            <!-- Форма для переключения статуса (скрытая) -->
+            <form id="toggle-form-{{ task[0] }}" action="/toggle/{{ task[0] }}" method="post" class="d-inline"></form>
+
+            <!-- Форма для удаления -->
+            <form action="/delete/{{ task[0] }}" method="post" class="d-inline"
+                  onsubmit="return confirm('Удалить задачу?');">
+                <button type="submit" class="btn btn-sm btn-danger">🗑️</button>
             </form>
-        </li>
-        {% endfor %}
-    </ul>
+        </div>
+    </li>
+    {% else %}
+    <li class="list-group-item text-center text-muted">Задач пока нет. Добавьте первую!</li>
+    {% endfor %}
+</ul>
+
+                <!-- Подвал -->
+                <footer class="text-center text-muted mt-4">
+
+                </footer>
+            </div>
+        </div>
+    </div>
 </body>
 </html>
